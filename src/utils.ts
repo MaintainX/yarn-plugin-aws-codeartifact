@@ -75,7 +75,9 @@ export const arrayStartsWith = (array: any[], ...items: any[]): boolean => {
  * @returns {AuthorizationTokenParams} Parameters that will be used to retrieve an AWS CodeArtifact authorization token
  */
 export const parseRegistryUrl = (registry: string): AuthorizationTokenParams | null => {
-  const match = registry.match(/^https?:\/\/(.+)-(\d+)\.d\.codeartifact\.(.+)\.amazonaws\.com\/npm\/(.+)\/?$/)
+  // The domain and region are single hostname labels, so they cannot contain `.` or `/`.
+  // Matching them with `[^./]+` instead of `.+` keeps the regex linear (no polynomial backtracking).
+  const match = registry.match(/^https?:\/\/([^./]+)-(\d+)\.d\.codeartifact\.([^./]+)\.amazonaws\.com\/npm\/(.+)\/?$/)
 
   if (!match) return null
 
