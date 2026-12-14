@@ -62,10 +62,28 @@ describe('parseRegistryUrl', () => {
         region: 'us-east-1'
       }
     ],
+    [
+      'https://domain-test-000000000000.d.codeartifact.us-gov-west-1.amazonaws.com/npm/repo-test',
+      {
+        domain: 'domain-test',
+        domainOwner: '000000000000',
+        region: 'us-gov-west-1'
+      }
+    ],
 
-    ['https://registry.yarnpkg.com', null]
+    ['https://registry.yarnpkg.com', null],
+    ['https://domain-test-000000000000.d.codeartifact.us-east-1.amazonaws.com.example.com/npm/repo-test/', null]
   ])('should parse an AWS CodeArtifact registry URL into its parts: %p', (registryUrl, expected) => {
     expect(parseRegistryUrl(registryUrl)).toStrictEqual(expected)
+  })
+
+  it.each([
+    'http://a-9.d.codeartifact.' + 'a-9.d.codeartifact.a'.repeat(5000) + '!',
+    'http://a-9.d.codeartifact.a.amazonaws.com/npm/' + 'a.amazonaws.com/npm/a'.repeat(5000) + '\n!'
+  ])('should not backtrack polynomially on adversarial input (%#)', (registryUrl) => {
+    const start = Date.now()
+    expect(parseRegistryUrl(registryUrl)).toBeNull()
+    expect(Date.now() - start).toBeLessThan(100)
   })
 })
 
